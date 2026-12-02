@@ -2,8 +2,7 @@
 Football Rankings for Expert Drafting, or F.R.E.D., is a project for COMP560 that goes through and compares different heuristics/algorithms against ESPN's ADP to see if they would've performed better in the 2025 season.
 
 ## Data Used
-Draft Ranking data comes from ESPN, which is publicly available on their website below:
-https://g.espncdn.com/s/ffldraftkit/25/NFL25_CS_PPR300.pdf?adddata=2025CS_PPR300 
+Draft Ranking data comes from ESPN, which is publicly available on their website contained in the references in example_paper.pdf.
 
 Week by Week Data:
 https://github.com/hvpkod/NFL-Data, which is derived from the NFL directly. It made it easier to download this way.
