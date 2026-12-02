@@ -1,0 +1,305 @@
+%%%%%%%% ICML 2022 EXAMPLE LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
+
+\documentclass[nohyperref]{article}
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{booktabs} % for professional tables
+
+% hyperref makes hyperlinks in the resulting PDF.
+% If your build breaks (sometimes temporarily if a hyperlink spans a page)
+% please comment out the following usepackage line and replace
+% \usepackage{icml2022} with \usepackage[nohyperref]{icml2022} above.
+\usepackage{hyperref}
+
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Use the following line for the initial blind version submitted for review:
+\usepackage[accepted]{icml2022}
+
+% If accepted, instead use the following line for the camera-ready submission:
+% \usepackage[accepted]{icml2022}
+
+% For theorems and such
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+% if you use cleveref..
+\usepackage[capitalize,noabbrev]{cleveref}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Todonotes is useful during development; simply uncomment the next line
+%    and comment out the line below the next line to turn off comments
+%\usepackage[disable,textsize=tiny]{todonotes}
+\usepackage[textsize=tiny]{todonotes}
+
+
+% The \icmltitle you define below is probably too long as a header.
+% Therefore, a short form for the running title is supplied here:
+\icmltitlerunning{Artificial Intelligence in Fantasy Football}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{A Comparison of Artificial Intelligence Methods \\
+ in the Drafting of Fantasy Football Players}
+
+% It is OKAY to include author information, even for blind
+% submissions: the style file will automatically remove it for you
+% unless you've provided the [accepted] option to the icml2022
+% package.
+
+% List of affiliations: The first argument should be a (short)
+% identifier you will use later to specify author affiliations
+% Academic affiliations should list Department, University, City, Region, Country
+% Industry affiliations should list Company, City, Region, Country
+
+% You can specify symbols, otherwise they are numbered in order.
+% Ideally, you should not use this facility. Affiliations will be numbered
+% in order of appearance and this is the preferred way.
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Jude Naramor}{equal,yyy}
+%\icmlauthor{}{sch}
+%\icmlauthor{}{sch}
+\end{icmlauthorlist}
+
+\icmlcorrespondingauthor{Jude Naramor}{jnaramor@unc.edu}
+
+\icmlaffiliation{yyy}{Department of Computer Science, University of North Carolina, NC, USA}
+
+% You may provide any keywords that you
+% find helpful for describing your paper; these are used to populate
+% the "keywords" metadata in the PDF but will not be shown in the document
+\icmlkeywords{Machine Learning, ICML}
+
+\vskip 0.3in
+]
+
+% this must go after the closing bracket ] following \twocolumn[ ...
+
+% This command actually creates the footnote in the first column
+% listing the affiliations and the copyright notice.
+% The command takes one argument, which is text to display at the start of the footnote.
+% The \icmlEqualContribution command is standard text for equal contribution.
+% Remove it (just {}) if you do not need this facility.
+
+%\printAffiliationsAndNotice{}  % leave blank if no need to mention equal contribution
+% otherwise use the standard text.
+
+\begin{abstract}
+Average Draft Position (or ADP), is a common concept used by many Fantasy Football apps to give a sense of how "good" a player is to draft. 
+However, it begs the question, just how good is ADP? Does it compete with professional rankings?
+This paper goes into detail about different methods available that compete with ADP, with varying degrees of success. 
+Additionally, it will go into detail about the issues with these methods as well as areas for further improvement.
+\end{abstract}
+
+\section{Motivation for Study}
+Every year, thousands of people in the United States log onto Fantasy Football apps in order to play in a league with their friends. One of the most pivotal moments of a team's success in a Fantasy league comes right at the start: the draft. With many things at play, players often use different strategies for drafting. But what is the optimal drafting strategy? Often, computers can be used to find optimal strategies. Recently, this has come in the form of AI assistants providing draft strategies to players. Though not providing a full chatbot to strategize with, this paper seeks to compare and contrast different computational drafting strategies (gradient descent, weighted heuristic) with some more human-based approaches (most touchdowns, direct average draft pick), and see whether they can match up to expert analyst rankings.
+
+\section{Rules of Comparison}
+\label{rules of comparison}
+
+In order to keep things consistent between the algorithms that will be discussed, as well as to keep things simple, there were simplifications made to the simulation. A list of these rules is below:
+
+\begin{itemize}
+\item The simulated season consists of 18 weeks and uses data from the full 2025 season.\@. 
+\item Rosters consist of 3 RBs and 3 WRs, and they all start every week.
+\item Algorithms that use data to make a prediction use 2024 season data.
+\item The team that wins more games is considered the "champion".
+\item The scoring ruleset that will be used is Point-Per-Reception (PPR)
+\item The league will consist only of 2 teams: the algorithm, and the ESPN draft rankings.
+\item The draft order will be 25 sims ESPN first pick, 25 sims algorithm's first pick, for a total of 50 sims.
+\end{itemize}
+
+These rules are intended to keep the focus of the experiment on the draft itself, rather than if the algorithm can make good start decisions from week to week. When discussing the type of algorithm, for the purposes of this paper, a "computational" algorithm is one that does not get its information from a list, such as ESPN's rankings or ADP. It instead uses previous years' statistics (2024 for this paper) to form a conclusion on who to draft.
+
+\section{Overview of Algorithms}
+\label{alg overview}
+
+\subsection{Average Draft Pick}
+The underlying concept behind ADP is simple: where does this player get drafted on average? This is done by taking the draft position that a particular player was drafted at in every league, and dividing it by the number of leagues. An ADP of 15.0, for example, means that the player is taken on average with the 15th pick. 
+
+However, it is important that this is done with care to the ruleset. In Fantasy Football, there are many possible rulesets for scoring, with Point-per-reception (PPR) being one of the most common. This was taken into consideration, and the ADP used here is the PPR ADP, the same as the simulation.
+
+The ADP used for this is averaged from a few sites (including Sleeper and ESPN), done by Fantasy Pros. This isn't weighted for how many people use each site, so the ADP may be skewed towards users of lower traffic sites. Furthermore, the fantasy leagues were all made in 2025 for the 2025 season, so this method does not use 2024 player data.
+
+\subsection{Random}
+This algorithm is exactly how it sounds. It gets the full list of eligible players to draft, and then drafts a random eligible player each round. The only caveat is that it does follow the roster limiting rules, so if it drafts the maximum number of one position, it will guarantee a draft of a random player from the other position. 
+
+\subsection{ESPN Rankings}
+The only thing this algorithm does is check a list of the top 100 ranked players according to ESPN's Field Yates for 2025 Fantasy Football, and pick the highest ranked eligible player. This was posted September 1st, 2025, which was before the NFL started on September 4th, 2025 for the 2025 season, meaning he had no access to 2025 data for his fantasy predictions as well. There are a few issues with doing this directly, however. For starters, there are some QBs and TEs that make that list, so it is important to skip them. These are PPR rankings, which is the ruleset being used for the paper. This is used as a baseline to compare against for all other algorithms as the "adversary".
+
+\subsection{Greedy}
+The rationale behind this algorithm is that the touchdown is the highest scoring play in fantasy football. Then, it logically follows that players that score a lot of touchdowns would be good for scoring a lot of fantasy points. Thus, this algorithm chooses the players with the highest touchdown totals the previous year and selects them. This combines both rushing and receiving touchdowns, meaning that it does not matter the type of touchdown it is, only that it was scored.
+
+\subsection{Weighted Heuristic}
+Similarly to the greedy algorithm, this takes into account the amount of touchdowns a player scores, but it also factors in the number of total yards from scrimmage a player accrued over the previous season. The weights for this algorithm were set to 0.5 each.
+
+\subsection{Gradient Descent Neural Network}
+This is the first nondeterministic algorithm of the bunch, aside from the naive random selection algorithm. The inputs to the network are 28 different standard statistics that are recorded by the NFL. A grouped list is below: 
+\begin{itemize}
+\item Age
+\item Games played/started
+\item Every yardage type total
+\item Every touchdown type total
+\item Usage stats such as receptions, touches, carries, targets
+\item Fumbles
+\item First downs
+\item Culminated stats such as yards/reception and yards/target
+\item Longest yardage play for each type
+\item Success\% of each type of play
+\end{itemize}
+
+Type in this instance means receiving, rushing, or scrimmage. No inputs to the neural network were anything qualitative about a player, such as their name, or the team they play for. The network was trained for 10000 epochs, and the learn rate was set to 0.001. There were no hidden layers. Additionally, the network was trained on 15 random players from 2024 to approach their true fantasy value using these predictors, and then ranks them based upon that. The players change with each simulation, meaning different data is used per simulation, possibly leading towards a better or worse result.
+
+\section{Results}
+\label{results}
+\begin{table}[htb]
+\caption{Mean record against the ESPN draft rankings of the various algorithms, as well as their most wins in any simulation}
+\label{sample-table}
+\vskip 0.05in
+\begin{center}
+\begin{small}
+\begin{sc}
+\begin{tabular}{lcccr}
+\toprule
+Algorithm & Wins & Losses & Best \\
+\midrule
+Average Draft Pick & 9.0 & 9.0 & 10 \\
+Random & 0.04 & 17.96 & 1 \\
+Greedy & 6 & 12 & 6\\
+Weighted Heuristic    & 5 & 13 & 5 \\
+Gradient Descent   & 7.6 & 10.4 & 12      \\
+\bottomrule
+\end{tabular}
+\end{sc}
+\end{small}
+\end{center}
+\vskip -0.1in
+\end{table}
+
+Each algorithm was run 50 times each to ensure fairness. For the algorithms that are deterministic, running the algorithm 50 times only could differ in the case of whether they picked first or second, as there is only one 2025 season, and one 2024 season. It did not end up making a difference in this case. However, with the random and the gradient descent algorithm, there were elements of randomness and thus the average win and loss total was used.
+
+For the non-deterministic algorithms, they were recorded on whether they won, lost, or tied each simulation. Random lost all 50, with a highest win total of 1. Gradient descent won 15, lost 33, and tied 2 simulations, with a highest win total of 12. For the deterministic algorithms, the only one to actually change due to draft order was ADP, which won 10 games when picking first, and 8 when picking second.
+
+%Authors may submit to ICML substantially different versions of journal papers
+%that are currently under review by the journal, but not yet accepted
+%at the time of submission.
+
+
+\section{Analysis}
+\label{analysis}
+
+\subsection{Random}
+From this data, it can be gathered that random is certainly the least effective algorithm of the bunch. Rarely, the algorithm will get lucky and pick a superstar player such as Jahmyr Gibbs and win a game from their skills alone (not a winning record for a simulation, but a singular game), but this is an outlier case that only occured once. Most of the time, the algorithm ends up with end of the bench players that hardly get any statistical production relevant to fantasy scoring, thus plummeting random's record.
+
+\subsection{Weighted Heuristic and Greedy}
+These two algorithms performed similarly, with only a one win difference between them. Neither one got close to having a winning record, but they did field competitive lineups. By winning multiple games, these algorithms proved that they could field a competent roster, albeit not the strongest roster. Though it cannot be said that these algorithms performed better than ESPN's rankings, they certainly outperform random selection.
+
+\subsection{The Competitive Algorithms}
+Of the five algorithms, the only two to truly challenge ESPN's rankings were ADP and gradient descent. ADP did not ever have a large margin of victory in terms of record over ESPN, but it compare well in both. On the other hand, gradient descent with its randomness in training data went anywhere from 4-14 to 12-6. This means that gradient descent did have larger victories, but also larger defeats.
+
+For both algorithms, there was a large advantage to getting the first pick in the draft. Only two of the winning records put up by gradient descent were done while picking second, in comparison to the 13 done while picking first. For ADP, this is all of its wins due to the deterministic nature of the algorithm. Though this is not something that a fantasy football manager can control, it is important to consider.
+
+ESPN rankings are well known in the sports community, often shaping what people draft come draft day. Millions of people read and watch ESPN rankings throughout the NFL season. Thus, it is unsurprising to see that ADP and the ESPN come rather close to each other in terms of capabilities, with a .500 record between them on average.
+
+\subsection{Performance}
+Performance does not pose a significant problem for any of these algorithms. Though gradient descent runs the slowest of the purely computational algorithms, it runs in quick enough time to be ready much before the NFL regular season starts, meaning there is no issue. As this is the only real time bound for this problem, it is not considered in the comparison. 
+
+Additionally, ESPN rankings are honed continously throughout the offseason, only becoming finalized in the few days before the regular season, much like how Yates published his rankings three days before the season. Thus, it would be unfair to judge the algorithms based on computer performance as a real deciding factor. ADP is also a stat that is updated continously as more and more fantasy leagues hold their drafts before the season, thus making it similar to the ESPN rankings in that it is not truly finished until just before the NFL regular season. 
+
+\section{Possible Future Considerations}
+\label{future}
+
+\subsection{Additional Years}
+For the sake of improving the quality of the samples from each algorithm, particularly the deterministic algorithms, it would be better to have data for many years, and to train on players from many random years as well. This would allow for better statistical analysis, as the differences between algorithms would become more statistically significant. Players who have season ending injuries early on into the previous year also run into the issue of having very skewed statistics, such as with Christian McCaffery in 2024. Giving access to many years would alleviate this problem.
+
+\subsection{Collegiate Statistics}
+Young players who went to college also do not have access to their college year's stats as of yet, leaving these algorithms to not consider rookie players at all. Collegiate statistics would allow for these algorithms to consider rookie prospects for the draft, as well as provide more data for younger players with only a few years in the league. 
+
+\subsection{Teammates}
+Players often synergize well when they have better players around them. These algorithms do not have access to the team that a player played for, or any of their teammates and their stats. Using this as an additional parameter could prove effective.
+
+\subsection{Coaching Staff}
+Knowing the playcalling and the overall competency of an offensive coordinator as well as a head coach can mean the difference between a standout player and a mediocre player. This impact is hard to quantify, however, making it not appear in any of these algorithms. Finding a good measure to quantify this impact and use as an input could useful in increasing the potency of the algorithms.
+
+\subsection{Previous Injuries}
+Injuries are a large factor when it comes to performance. Following an injury, players can regress to lower production. Additionally, some players are more injury prone than others. When a player gets injured, they do not score points. Thus, it is an important consideration that is not yet incorporated into any of the computational algorithms.
+
+\section{Related Work}
+Similar work to this include "Deep Artificial Intelligence for Fantasy Football Language Understanding", which describes a much more robust model of machine learning to also manage a fantasy football team. However, their approach uses the power of scraping news articles, something which none of these algorithms had the power to do. By doing this, it was effectively able see reports on news such as injuries, new sit/start decisions, the impacts of trades, and so on. 
+
+This power of natural language processing gives it a leg up compared to a simple 1-layer gradient descent network. This also means that the implementation is many times more complex, and it took a lot of time to train properly. Additionally, acquiring the proper the proper training data is not easy, with their team getting assistance from ESPN for the job.
+
+It is important to note while their model is impressive and fairly accurate, it still incorrectly predicted outcomes on occasion, meaning it is still possible to beat the model if it were to be in your league, much like the gradient descent network in this paper.
+
+\section{Final Thoughts}
+The various models of thinking presented in this paper (aside from random selection) are all competitive models in the sense that you are unlikely to go winless using the method. However, in terms of consistency, sticking with ESPN rankings will net a better result on average than any of these algorithms aside from ADP, where it will be similar in terms of consistency.
+
+However, as fantasy football is a game with a lot of variance, using a different strategy such as the gradient descent neural network could prove effective as a way to go for the win. There were times where this algorithm performed better than ESPN's rankings, so this naturally could be true of a human fantasy manager using ESPN's rankings as a draft base as well. Thus, it could serve as a high-risk, high-reward algorithm.
+
+
+
+% Acknowledgements should only appear in the accepted version.
+\section{Acknowledgements}
+Baughman, A et al. (2021) "Deep Artificial Intelligence for Fantasy Football Language Understanding"; IBM. \url{arxiv.org/pdf/2111.02874}
+
+Fantasy Pros. (2026, November) "Average draft position (ADP) - PPR leagues 2025"; Fantasy Pros. \url{fantasypros.com/nfl/adp/ppr-overall.php?year=2025}
+
+National Football League. (2026, November). "Player Stats 2024"; National Football League. \url{nfl.com}
+
+National Football League. (2026, November). "Player Stats 2025"; National Football League. \url{nfl.com}
+
+Yates, F. (2025, September). Field Yates” fantasy football PPR rankings: Top 100 for 2025 - ESPN. ESPN.Com; ESPN. \url{https://www.espn.co.uk/fantasy/football/story/_/id/45915931/2025-fantasy-football-rankings-ppr-field-yates-qb-rb-wr-te}
+
+\subsection{PID}
+My PID is 730745925.
+
+% In the unusual situation where you want a paper to appear in the
+% references without citing it in the main text, use \nocite
+\nocite{langley00}
+
+\bibliography{example_paper}
+\bibliographystyle{icml2022}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\end{document}
+
+
+% This document was modified from the file originally made available by
+% Pat Langley and Andrea Danyluk for ICML-2K. This version was created
+% by Iain Murray in 2018, and modified by Alexandre Bouchard in
+% 2019 and 2021 and by Csaba Szepesvari, Gang Niu and Sivan Sabato in 2022. 
+% Previous contributors include Dan Roy, Lise Getoor and Tobias
+% Scheffer, which was slightly modified from the 2010 version by
+% Thorsten Joachims & Johannes Fuernkranz, slightly modified from the
+% 2009 version by Kiri Wagstaff and Sam Roweis's 2008 version, which is
+% slightly modified from Prasad Tadepalli's 2007 version which is a
+% lightly changed version of the previous year's version by Andrew
+% Moore, which was in turn edited from those of Kristian Kersting and
+% Codrina Lauth. Alex Smola contributed to the algorithmic style files.
