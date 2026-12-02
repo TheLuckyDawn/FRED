@@ -20,5 +20,5 @@ If you wish to run one season, uncomment all the print statements in main.py and
 
 To run the program, you simply can run main.py, and you should see the outputs in the console similarly formatted to how they were in the presentation (if you are running one season) and on my machine.
 
-##The Paper
+## The Paper
 The conference paper is contained within example_paper.pdf.
